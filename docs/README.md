@@ -18,3 +18,4 @@ contributors and maintainers of the build system.
 | :--- | :--- |
 | Architecture | [Build system architecture](./architecture/architecture.md) |
 | Development | [Build process](./development/build-process.md) |
+| Rules | [Rule management](./development/rules.md) |
