@@ -181,7 +181,7 @@ def package_release(
         "/opt/wazuh/yara",
         builder_version,
         dist_dir,
-        requires="glibc, file-libs, jansson",
+        requires="glibc",
     )
     dmg_pkg = packaging.package_dmg(outbase, release_root, dist_dir)
 

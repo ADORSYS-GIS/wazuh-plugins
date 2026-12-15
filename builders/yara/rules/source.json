@@ -1,24 +1,24 @@
 {
   "source": "https://github.com/YARAHQ/yara-forge",
-  "tag": "20251116",
+  "tag": "20261213",
   "assets": {
     "core": {
       "name": "yara-forge-rules-core.zip",
-      "sha256": "96e0b0d7317da1313281bbb3cc8ce128cb002b0d2c73e9cc8b8c8d9f065a66a4",
+      "sha256": "798f55f48546b5ee37d05b5b848ac875260d4aabb245b4b1f02976df52f337a2",
       "bundle_path": "packages/core",
-      "url": "https://github.com/YARAHQ/yara-forge/releases/download/20251116/yara-forge-rules-core.zip"
+      "url": "https://github.com/YARAHQ/yara-forge/releases/download/20261213/yara-forge-rules-core.zip"
     },
     "extended": {
       "name": "yara-forge-rules-extended.zip",
-      "sha256": "8bd57651f43ff23ef419c258023234ec189177a442aaf56fd2498572b80ec06c",
+      "sha256": "2b54907a030bda484077e916947e879f7b876e7d5ee44952ea1ccc18db203da7",
       "bundle_path": "packages/extended",
-      "url": "https://github.com/YARAHQ/yara-forge/releases/download/20251116/yara-forge-rules-extended.zip"
+      "url": "https://github.com/YARAHQ/yara-forge/releases/download/20261213/yara-forge-rules-extended.zip"
     },
     "full": {
       "name": "yara-forge-rules-full.zip",
-      "sha256": "c020fb5dfe98c34dec67329176e03ac75a4397fb220c4ccdc173eefe544113e2",
+      "sha256": "8caec4adb7145eaaceecb1345f733e5d53c305cdca65012676e0adb7b5078d62",
       "bundle_path": "packages/full",
-      "url": "https://github.com/YARAHQ/yara-forge/releases/download/20251116/yara-forge-rules-full.zip"
+      "url": "https://github.com/YARAHQ/yara-forge/releases/download/20261213/yara-forge-rules-full.zip"
     }
   }
 }
