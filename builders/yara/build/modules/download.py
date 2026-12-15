@@ -47,12 +47,24 @@ def download_and_unpack(version: str, target: Path) -> Path:
 
     bin_dir = target / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(tarball, "r:gz") as tf:
-        tf.extractall(path=bin_dir)
-
     yr_bin = bin_dir / "yr"
-    if not yr_bin.exists():
-        raise SystemExit(f"Expected 'yr' binary not found in {asset_name}")
+    with tarfile.open(tarball, "r:gz") as tf:
+        yr_member = next(
+            (
+                m
+                for m in tf.getmembers()
+                if m.isfile() and Path(m.name).name == "yr" and ".." not in Path(m.name).parts
+            ),
+            None,
+        )
+        if yr_member is None:
+            raise SystemExit(f"Expected 'yr' binary not found in {asset_name}")
+        extracted = tf.extractfile(yr_member)
+        if extracted is None:
+            raise SystemExit(f"Failed to read 'yr' binary from {asset_name}")
+        with extracted, yr_bin.open("wb") as out_fh:
+            out_fh.write(extracted.read())
+
     yr_bin.chmod(0o755)
     return bin_dir
 
