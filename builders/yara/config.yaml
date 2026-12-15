@@ -1,6 +1,6 @@
 pipeline:
   name: yara
-  description: Package and distribute the YARA rule-scanning utility with curated rulesets.
+  description: Package and distribute the YARA-X rule-scanning utility with curated rulesets.
   version_file: version.txt
   release_file: release.txt
   builder: native
@@ -18,30 +18,10 @@ dependencies:
     - python3-pip
     - ca-certificates
     - curl
-    - build-essential
-    - autoconf
-    - automake
-    - libtool
-    - pkg-config
     - dpkg-dev
-    - libssl-dev
-    - libpcre2-dev
-    - libmagic-dev
-    - libjansson-dev
-    - libprotobuf-c-dev
-    - protobuf-c-compiler
     - rpm
     - gnupg2
-  brew:
-    - autoconf
-    - automake
-    - libtool
-    - pkg-config
-    - openssl@3
-    - pcre2
-    - libmagic
-    - jansson
-    - protobuf-c
+  brew: []
 ci:
   lint:
     - find . -name "*.py" -type f -exec python3 -m py_compile {} \;

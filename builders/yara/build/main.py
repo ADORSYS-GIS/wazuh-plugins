@@ -39,18 +39,8 @@ def main() -> None:
         [
             "curl",
             "tar",
-            "make",
-            "gcc",
-            "autoconf",
-            "automake",
-            "pkg-config",
             "python3",
-            "flex",
-            "bison",
         ]
-    )
-    deps.require_libraries(
-        ["openssl", "libpcre2-8", "libmagic", "jansson", "libprotobuf-c"]
     )
 
     build_yara(dest, triplet, version, rule_bundle, rules_info)

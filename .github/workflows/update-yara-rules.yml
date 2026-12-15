@@ -1,0 +1,99 @@
+name: Update YARA-Forge Rules
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-yara-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch latest YARA-Forge release and verify with yr compile
+        id: update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          YARA_X_VERSION=$(tr -d '[:space:]' < builders/yara/version.txt)
+          CURRENT_TAG=$(jq -r '.tag' builders/yara/rules/source.json)
+          LATEST_JSON=$(curl -fsSL https://api.github.com/repos/YARAHQ/yara-forge/releases/latest)
+          LATEST_TAG=$(echo "$LATEST_JSON" | jq -r '.tag_name')
+
+          if [[ "$CURRENT_TAG" == "$LATEST_TAG" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Already on latest YARA-Forge tag: $CURRENT_TAG"
+            exit 0
+          fi
+
+          # Download yr to validate rules compile cleanly under YARA-X
+          TMP_DIR=$(mktemp -d)
+          curl -fsSL "https://github.com/VirusTotal/yara-x/releases/download/${YARA_X_VERSION}/yara-x-${YARA_X_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
+            -o "$TMP_DIR/yr.tar.gz"
+          tar -xzf "$TMP_DIR/yr.tar.gz" -C "$TMP_DIR"
+
+          get_sha() {
+            local name="$1"
+            echo "$LATEST_JSON" | jq -r --arg n "$name" '.assets[] | select(.name == $n) | .digest' | sed 's/^sha256://'
+          }
+
+          CORE_SHA=$(get_sha "yara-forge-rules-core.zip")
+          EXTENDED_SHA=$(get_sha "yara-forge-rules-extended.zip")
+          FULL_SHA=$(get_sha "yara-forge-rules-full.zip")
+
+          # Validate full ruleset with yr compile
+          curl -fsSL "https://github.com/YARAHQ/yara-forge/releases/download/${LATEST_TAG}/yara-forge-rules-full.zip" \
+            -o "$TMP_DIR/full.zip"
+          echo "${FULL_SHA}  $TMP_DIR/full.zip" | sha256sum -c -
+          unzip -q "$TMP_DIR/full.zip" -d "$TMP_DIR/rules"
+          "$TMP_DIR/yr" compile "$TMP_DIR/rules/packages/full/yara-rules-full.yar" -o "$TMP_DIR/rules.yarc"
+
+          jq -n \
+            --arg tag "$LATEST_TAG" \
+            --arg core_sha "$CORE_SHA" \
+            --arg ext_sha "$EXTENDED_SHA" \
+            --arg full_sha "$FULL_SHA" \
+            '{
+              source: "https://github.com/YARAHQ/yara-forge",
+              tag: $tag,
+              assets: {
+                core: {
+                  name: "yara-forge-rules-core.zip",
+                  sha256: $core_sha,
+                  bundle_path: "packages/core",
+                  url: ("https://github.com/YARAHQ/yara-forge/releases/download/" + $tag + "/yara-forge-rules-core.zip")
+                },
+                extended: {
+                  name: "yara-forge-rules-extended.zip",
+                  sha256: $ext_sha,
+                  bundle_path: "packages/extended",
+                  url: ("https://github.com/YARAHQ/yara-forge/releases/download/" + $tag + "/yara-forge-rules-extended.zip")
+                },
+                full: {
+                  name: "yara-forge-rules-full.zip",
+                  sha256: $full_sha,
+                  bundle_path: "packages/full",
+                  url: ("https://github.com/YARAHQ/yara-forge/releases/download/" + $tag + "/yara-forge-rules-full.zip")
+                }
+              }
+            }' > builders/yara/rules/source.json
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "tag=$LATEST_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Create Pull Request
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(yara): update YARA-Forge rules to ${{ steps.update.outputs.tag }}"
+          title: "chore(yara): update YARA-Forge rules to ${{ steps.update.outputs.tag }}"
+          body: "Automated weekly update of YARA-Forge rulesets to `${{ steps.update.outputs.tag }}`, verified with `yr compile`."
+          branch: "chore/update-yara-forge-${{ steps.update.outputs.tag }}"
+          delete-branch: true
