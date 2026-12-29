@@ -1,3 +1,3 @@
-# YARA Builder
+# YARA-X Builder
 
-This builder is responsible for building the YARA malware scanner from source, bundling it with rules, and packaging it for target platforms.
+This builder packages the YARA-X (`yr`) malware scanner from official VirusTotal releases, compiles/bundles curated YARA-Forge rulesets, and packages them for Linux and macOS target platforms.
