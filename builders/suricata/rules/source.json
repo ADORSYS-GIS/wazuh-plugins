@@ -1,12 +1,12 @@
 {
-  "source": "https://rules.emergingthreats.net/open/suricata-8.0.2",
-  "tag": "open-8.0.2-all",
+  "source": "https://rules.emergingthreats.net/open/suricata-8.0.7",
+  "tag": "open-8.0.7-all",
   "assets": {
     "open": {
       "name": "emerging-all.rules.tar.gz",
       "bundle_path": "",
-      "md5_url": "https://rules.emergingthreats.net/open/suricata-8.0.2/emerging-all.rules.tar.gz.md5",
-      "url": "https://rules.emergingthreats.net/open/suricata-8.0.2/emerging-all.rules.tar.gz"
+      "md5_url": "https://rules.emergingthreats.net/open/suricata-8.0.7/emerging-all.rules.tar.gz.md5",
+      "url": "https://rules.emergingthreats.net/open/suricata-8.0.7/emerging-all.rules.tar.gz"
     }
   }
 }
